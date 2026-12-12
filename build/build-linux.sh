@@ -2,7 +2,10 @@
 set -euo pipefail
 
 # Builds a self-contained Linux tarball.
-# Usage: ./build-linux.sh [--runtime linux-x64|linux-arm64] [--configuration Release] [--output ./artifacts]
+# Usage: ./build-linux.sh [--runtime linux-x64] [--configuration Release] [--output ./artifacts]
+#
+# x64 only, and the app needs a Wayland session: the Goo UI library ships no linux-arm64 native assets
+# and does not support X11 or XWayland.
 
 APP_NAME="Waikiki"
 CONFIGURATION="Release"
@@ -23,8 +26,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$RUNTIME" ]]; then
-  case "$(uname -m)" in aarch64|arm64) RUNTIME="linux-arm64" ;; *) RUNTIME="linux-x64" ;; esac
+RUNTIME="${RUNTIME:-linux-x64}"
+if [[ "$RUNTIME" != "linux-x64" ]]; then
+  echo "Unsupported runtime: $RUNTIME (Waikiki's UI library, Goo, supports only linux-x64 on Linux)"; exit 1
 fi
 
 cd "$REPO_ROOT"
@@ -45,7 +49,7 @@ cat > "$STAGE/waikiki.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Waikiki
-Comment=Turn audiobooks into Yoto cards
+Comment=Turn audiobooks and music into Yoto cards
 Exec=/opt/waikiki/Waikiki
 Icon=/opt/waikiki/waikiki.png
 Terminal=false

@@ -36,6 +36,10 @@ jobs:
       - name: Test
         run: dotnet test Waikiki.slnx -c Release --no-build
 
+      # The non-UI startup path; it runs before any Goo code, so no display is needed.
+      - name: App smoke test
+        run: dotnet run --project src/Waikiki.App/Waikiki.App.gsproj -c Release --no-build -- --smoke-test
+
   package:
     name: Package ${{ matrix.label }}
     needs: test
@@ -45,14 +49,12 @@ jobs:
       HAS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
     strategy:
       fail-fast: false
+      # The platforms the Goo UI supports: Apple silicon (macOS 14+), Windows x64, Linux x64 on Wayland.
       matrix:
         include:
           - { label: macOS-arm64, runner: macos-latest,   rid: osx-arm64,   kind: macos }
-          - { label: macOS-x64,   runner: macos-latest,   rid: osx-x64,     kind: macos }
           - { label: Windows-x64, runner: windows-latest, rid: win-x64,     kind: windows }
-          - { label: Windows-arm64, runner: windows-latest, rid: win-arm64, kind: windows }
           - { label: Linux-x64,   runner: ubuntu-latest,  rid: linux-x64,   kind: linux }
-          - { label: Linux-arm64, runner: ubuntu-latest,  rid: linux-arm64, kind: linux }
     steps:
       - uses: actions/checkout@v4
         with:

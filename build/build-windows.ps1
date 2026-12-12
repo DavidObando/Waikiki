@@ -2,7 +2,8 @@
 .SYNOPSIS
     Builds a self-contained Windows zip for Waikiki.
 .PARAMETER Runtime
-    win-x64 (default) or win-arm64.
+    win-x64 (default, the supported target). Goo also ships win-arm64 natives, so win-arm64 builds,
+    but it is not tested or released.
 .PARAMETER Configuration
     Release (default) or Debug.
 .PARAMETER OutputDir

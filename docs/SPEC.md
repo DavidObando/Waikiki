@@ -5,7 +5,7 @@ Status: draft. See [YOTO_API.md](YOTO_API.md), [LICENSING.md](LICENSING.md), [RO
 ## 1. Goals and non-goals
 Goals:
 - Turn an unencrypted `.m4b` audiobook into a Yoto MYO card: chapters become tracks, the embedded cover becomes the card image.
-- One Avalonia desktop app for Windows, macOS and Linux, written in G# on .NET 10.
+- One desktop app for macOS (Apple silicon), Windows (x64) and Linux (x64, Wayland), written in G# on .NET 10. The UI was Avalonia until M7 and is now Goo (see [GOO_MIGRATION.md](GOO_MIGRATION.md)).
 - Talk to Yoto directly (no intermediary service).
 
 Non-goals:
@@ -29,11 +29,11 @@ Follows Oahu's conventions (G#, `.gsproj`, `Gsharp.NET.Sdk/<ver>`, net10.0, cent
 | `src/Waikiki.Mp4` | MIT, no dependencies. Read-only box parser; chapters (`chpl`, QuickTime chapter track, ID3 CHAP as found), cover (`covr`), tags; lossless splitter that writes standalone audio-only `.m4a` (valid `ftyp`/`moov`/`mdat`, correct `stts`/`stsc`/`stsz`/`stco`, faststart, no Audible-specific boxes, AAC config preserved). |
 | `src/Waikiki.Yoto` | `HttpClient` wrapper: PKCE auth and refresh, upload, transcode polling, cover and icons, content create/update. |
 | `src/Waikiki.Core` | Pipeline (import, plan, split, upload, publish), job state and progress, settings, token store. |
-| `src/Waikiki.UI` | Avalonia views and view-models (CommunityToolkit.Mvvm, `x:CompileBindings`). |
-| `src/Waikiki.App` | Exe host, hand-wired composition, `--smoke-test` flag. |
-| `tests/*` | xunit: `Waikiki.Mp4.Tests`, `Waikiki.Yoto.Tests` (fake HTTP handler). |
+| `src/Waikiki.Presentation` | UI-agnostic view models (CommunityToolkit.Mvvm `ObservableObject`, explicit property names) with injectable token store, HTTP client and browser launcher. |
+| `src/Waikiki.App` | Goo window (Deck design system), hand-wired composition, `--smoke-test` flag, `WAIKIKI_UI_SNAPSHOT_DIR` review renders. |
+| `tests/*` | xunit: `Waikiki.Mp4.Tests`, `Waikiki.Yoto.Tests` (fake HTTP handler), `Waikiki.Core.Tests`, `Waikiki.Presentation.Tests` (in-memory token store, offline HTTP). |
 
-Repo files: `Waikiki.slnx`, `Directory.Packages.props` (versions aligned with Oahu: Avalonia 11.2.7, CommunityToolkit.Mvvm 8.4.0), `version.json`.
+Repo files: `Waikiki.slnx`, `Directory.Packages.props` (Goo 0.33.1, Goo.Widgets 0.24.0, Goo.Accessibility 0.33.1, CommunityToolkit.Mvvm 8.4.0), `global.json` (Gsharp.NET.Sdk 0.5.812), `version.json`.
 
 ## 4. M4B to tracks
 - Chapter source precedence: determined during M1 from real files.
@@ -64,5 +64,5 @@ Small generated `.m4b` fixtures (no copyrighted audio), parser and splitter unit
 - Resolved in M0: the whole-`.m4b` upload failed because Yoto rejects files over its size and duration limits, so tracks are split per chapter.
 - Writing a correct MP4 muxer is the biggest engineering risk; keep it audio-only and minimal.
 - Yoto limits and several API details are unconfirmed (see [YOTO_API.md](YOTO_API.md)); rate limits unpublished.
-- G# is pre-1.0; Avalonia plus CommunityToolkit works in Oahu, so risk is low.
+- G# is pre-1.0. Goo is pre-1.0 too and ships breaking minor releases often, so expect to touch view code on upgrades. Keeping all state in `Waikiki.Presentation` limits that to `src/Waikiki.App`.
 - The built-in registration is unverified, so Yoto's consent screen shows a warning and the developer's email. Verification (yoto.dev/verify) is worth doing before promoting the app widely; verified apps have their scopes locked.
