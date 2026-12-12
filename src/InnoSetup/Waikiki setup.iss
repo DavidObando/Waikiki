@@ -5,7 +5,7 @@
   #define MyAppVersion '0.1.0'
 #endif
 #ifndef MySourceDir
-  #define MySourceDir '..\Waikiki.App\bin\Release\net10.0\publish'
+  #define MySourceDir '..\Waikiki.App\bin\Release\net11.0\publish'
 #endif
 #ifndef MyArchitecture
   #define MyArchitecture 'x64'

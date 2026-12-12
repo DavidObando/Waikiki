@@ -97,7 +97,7 @@ You need a 64-bit Intel or AMD computer and a **Wayland** desktop session (the d
 
 ## For developers
 
-Waikiki is written in [G#](https://github.com/DavidObando/gsharp) on .NET 10, with a [Goo](https://github.com/obselate/goo) interface (Vulkan, with MoltenVK on macOS). It uses the "Deck" design of its sibling app Maui. Most of the work is split into small libraries:
+Waikiki is written in [G#](https://github.com/DavidObando/gsharp) on .NET 11, with a [Goo](https://github.com/obselate/goo) interface (Vulkan, with MoltenVK on macOS). It uses the "Deck" design of its sibling app Maui. Most of the work is split into small libraries:
 
 | Project | What it does |
 |---|---|
@@ -107,7 +107,7 @@ Waikiki is written in [G#](https://github.com/DavidObando/gsharp) on .NET 10, wi
 | `Waikiki.Presentation` | The window's state and commands (view models), with no UI framework in it, so they can be tested |
 | `Waikiki.App` | The desktop app (Goo): layout, theme, file pickers and drag-and-drop |
 
-To run it from source you need the .NET 10 SDK:
+To run it from source you need the .NET 11 SDK:
 
 ```
 dotnet run --project src/Waikiki.App
