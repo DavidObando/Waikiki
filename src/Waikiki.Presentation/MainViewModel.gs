@@ -142,7 +142,7 @@ class MainViewModel : ObservableObject {
         private set { SetProperty(ref storeIsPlainFile, value, "StoreIsPlainFile") }
     }
 
-    /// Saved theme: "system" (follow the OS), "deck" or "daylight". Setting it saves the settings in the background.
+    /// Saved theme: "system", "deck", "daylight", "unit01", "unit02", or "mono".
     prop ThemePreference string {
         get { return settings.Theme }
         set {
@@ -150,6 +150,18 @@ class MainViewModel : ObservableObject {
             if normalized != settings.Theme {
                 settings.Theme = normalized
                 OnPropertyChanged("ThemePreference")
+                let _ = SaveSettingsQuietlyAsync()
+            }
+        }
+    }
+
+    /// Whether to display bilingual Japanese telemetry micro-tags in chrome headers.
+    prop BilingualTagsPreference bool {
+        get { return settings.BilingualTags }
+        set {
+            if settings.BilingualTags != value {
+                settings.BilingualTags = value
+                OnPropertyChanged("BilingualTagsPreference")
                 let _ = SaveSettingsQuietlyAsync()
             }
         }

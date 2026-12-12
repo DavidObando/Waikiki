@@ -47,8 +47,13 @@ partial class Shell : Cell {
     init(vm MainViewModel, fonts []FontSource, savedTheme string, savedAccent string?) {
         this.vm = vm
         this.fonts = fonts
-        followSystem = savedTheme != "deck" && savedTheme != "daylight"
-        choice = if savedTheme == "daylight" { ThemeChoice.Daylight } else { ThemeChoice.Deck }
+        if let parsed = Palettes.ParseTheme(savedTheme) {
+            followSystem = false
+            choice = parsed
+        } else {
+            followSystem = true
+            choice = ThemeChoice.Deck
+        }
         accent = Palettes.ParseAccent(Environment.GetEnvironmentVariable("WAIKIKI_ACCENT") ?? savedAccent)
         vm.PropertyChanged += (s object?, e System.ComponentModel.PropertyChangedEventArgs) -> {
             if e.PropertyName == "CoverBytes" {
@@ -90,17 +95,13 @@ partial class Shell : Cell {
         vm.UiPost = (action Action) -> {
             let _ = w.Post(action)
         }
-        // WAIKIKI_THEME=deck|daylight overrides the saved choice (handy for reviews).
-        let envTheme = Environment.GetEnvironmentVariable("WAIKIKI_THEME")
-        if envTheme != nil && envTheme.Equals("daylight", StringComparison.OrdinalIgnoreCase) {
+        // WAIKIKI_THEME=deck|daylight|unit01|unit02|mono overrides the saved choice (handy for reviews).
+        if let parsed = Palettes.ParseTheme(Environment.GetEnvironmentVariable("WAIKIKI_THEME")) {
             followSystem = false
-            choice = ThemeChoice.Daylight
-            themeOverridden = true
-        } else if envTheme != nil && envTheme.Equals("deck", StringComparison.OrdinalIgnoreCase) {
-            followSystem = false
-            choice = ThemeChoice.Deck
+            choice = parsed
             themeOverridden = true
         }
+        Ui.BilingualTags = vm.BilingualTagsPreference
         if SnapshotMode || ReducedMotion {
             Ui.TransitionMs = 0.0
         }
@@ -121,11 +122,13 @@ partial class Shell : Cell {
 
     private async func StartAsync() {
         await vm.InitializeAsync()
+        Ui.BilingualTags = vm.BilingualTagsPreference
         if !themeOverridden {
-            let saved = vm.ThemePreference
-            followSystem = saved != "deck" && saved != "daylight"
-            if !followSystem {
-                choice = if saved == "daylight" { ThemeChoice.Daylight } else { ThemeChoice.Deck }
+            if let parsed = Palettes.ParseTheme(vm.ThemePreference) {
+                followSystem = false
+                choice = parsed
+            } else {
+                followSystem = true
             }
             ApplyTheme()
         }
@@ -140,6 +143,7 @@ partial class Shell : Cell {
         if followSystem {
             choice = if prefs.Theme == SystemTheme.Light { ThemeChoice.Daylight } else { ThemeChoice.Deck }
         }
+        Ui.BilingualTags = vm.BilingualTagsPreference
         let hc = forceContrast || (prefs.HighContrast ?? false)
         p = Palettes.For(choice, hc, accent)
         w.Theme = Palettes.BuildTheme(p, fonts)
@@ -155,7 +159,7 @@ partial class Shell : Cell {
         }
     }
 
-    private func ThemeName(t ThemeChoice) string -> if t == ThemeChoice.Daylight { "daylight" } else { "deck" }
+    private func ThemeName(t ThemeChoice) string -> Palettes.ThemeId(t)
 
     /// Close policy: quitting while an upload or sign-in runs asks first.
     func OnWindowClosing() bool {
@@ -369,6 +373,12 @@ partial class Shell : Cell {
         } else {
             right.Add(Ui.Btn(p, "Sign in to Yoto", Ui.Async(() -> vm.SignInAsync()), BtnKind.Primary, !vm.CanSignIn, Icons.User))
         }
+        let darkChoice = if choice == ThemeChoice.Daylight { ThemeChoice.Deck } else { choice }
+        let darkId = ThemeName(darkChoice)
+        right.Add(Ui.VDivider(p, 28.0))
+        right.Add(Ui.Segmented(p, []string{darkId, "daylight"}, []string{Palettes.ThemeLabel(darkChoice), "Daylight"}, ThemeName(choice), (id string) -> {
+            SetTheme(Palettes.ParseTheme(id) ?? ThemeChoice.Deck, false)
+        }))
         right.Add(Ui.VDivider(p, 28.0))
         right.Add(Ui.Btn(p, "Settings", () -> vm.ToggleSettings(), if vm.IsSettingsOpen { BtnKind.Secondary } else { BtnKind.Ghost }, false, Icons.Settings))
         right.Add(Ui.Btn(p, "About", () -> { aboutOpen = true }, BtnKind.Ghost, false, Icons.Info))
@@ -381,17 +391,8 @@ partial class Shell : Cell {
             BorderColor: Edges[Color]{Bottom: p.LineStrong},
             Padding: Edges{Right: 16.0},
             Gap: 16.0,
-            Row{
-                Padding: Edges(0.0, 20.0),
-                Height: Length.Percent(100.0),
-                AlignItems: AlignItems.Center,
-                FlexShrink: 0.0,
-                BackgroundColor: p.Bg,
-                BorderWidth: Edges{Right: 1.0},
-                BorderColor: Edges[Color]{Right: p.Line},
-                AccessibilityName: "Waikiki",
-                Ui.Display("Waikiki", p.Accent, 26.0),
-            },
+            Ui.Scanlines(p),
+            Ui.UnitBadge(p, "03", "Waikiki", "CARD", 108.0),
             Column{
                 Gap: 3.0,
                 FlexShrink: 0.0,
@@ -433,11 +434,12 @@ partial class Shell : Cell {
             BorderWidth: Edges{Bottom: 1.0},
             BorderColor: Edges[Color]{Bottom: p.Line},
             Accessibility: Accessibility{Role: AccessibilityRole.Alert, Name: "Alert: " + vm.ErrorText},
-            Container{Height: 3.0, Width: Length.Percent(100.0), BackgroundColor: p.AlertText},
+            Ui.Hazard(p, 6.0),
             Row{
                 Padding: Edges(10.0, 20.0),
                 Gap: 14.0,
                 AlignItems: AlignItems.Center,
+                Ui.EmergencyHex(p, false, 26.0),
                 Ui.Plate(p, PlateState.Alert, "Alert"),
                 Column{Flex: 1.0, MinWidth: 0.0, Ui.Body(vm.ErrorText, p.Ink, 14.0)},
                 actions,

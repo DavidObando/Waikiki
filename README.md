@@ -80,7 +80,7 @@ You need a 64-bit Intel or AMD computer and a **Wayland** desktop session (the d
 - **Music files:** MP3, M4A, AAC, WAV, FLAC, Ogg and Opus. Waikiki only looks at the folder you choose, not folders inside it. Songs are sent as they are, and Yoto converts them itself.
 - **Limits:** A Yoto card can hold up to 100 tracks. If a track is too big, Waikiki tells you before uploading. Very long chapters are cut into parts automatically.
 - **Time:** Waikiki shows song lengths when it can. If it can't tell, Yoto shows the real length after the upload.
-- **Light or dark:** Waikiki follows your computer's light or dark setting. You can choose Deck (dark) or Daylight (light) under **Settings**. If your computer is set to increase contrast, Waikiki switches to a high-contrast version of either look.
+- **Themes:** Waikiki follows your computer's light or dark setting by default. Under **Settings**, you can choose **Deck** (amber dark), **Unit-01** (violet & mint), **Unit-02** (vermilion & gold), **Mono** (zero-hue monochrome), or **Daylight** (warm light), and toggle bilingual telemetry micro-tags. If your computer is set to increase contrast, Waikiki switches to a high-contrast version.
 - **Where your Yoto login is kept:** In your computer's secure storage (the Mac Keychain, Windows data protection, or the Linux password store). **Settings** shows which one is used. Click **Sign out** to remove it.
 
 ---
