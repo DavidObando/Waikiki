@@ -39,9 +39,9 @@ You need a Mac with an Apple chip (M1 or newer) and macOS 14 Sonoma or newer. No
 
 ### Windows
 
-1. Download the **`Waikiki-…-win-x64.zip`** file. (ARM-based Windows computers, such as some Surface and Snapdragon laptops, may run it through Windows' built-in emulation, but that isn't tested.)
-2. Right-click the zip file and choose **Extract All**, then move the extracted folder somewhere you'll keep it (for example, your Documents folder).
-3. Open the folder and double-click **Waikiki.exe**.
+1. Download the **`Waikiki-…-win-x64-Setup.exe`** installer (or **`Waikiki-…-win-arm64-Setup.exe`** for ARM-based Windows computers such as Surface and Snapdragon laptops). Portable `.zip` archives are also available if you prefer not to run an installer.
+2. Double-click the downloaded **`Setup.exe`** and follow the installer prompts.
+3. Open **Waikiki** from the Start menu.
 
 Windows may show a blue "Windows protected your PC" window, because this small app isn't from a big company. Click **More info**, then **Run anyway**. You only need to do this once.
 
