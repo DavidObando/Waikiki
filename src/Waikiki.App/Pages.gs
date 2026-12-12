@@ -10,13 +10,45 @@ partial class Shell {
 
     // ---- REVIEW (a book or folder is open) --------------------------------------------------
 
+    private func BroadcastTriad() Blob {
+        let hasSrc = vm.HasProject
+        let srcState = if hasSrc { PlateState.Nominal } else { PlateState.Standby }
+        let chapState = if vm.HasProblems { PlateState.Alert } else if hasSrc { PlateState.Nominal } else { PlateState.Standby }
+        let yotoState = if vm.HasError {
+            PlateState.Alert
+        } else if vm.IsUploading {
+            PlateState.Busy
+        } else if vm.HasResult {
+            PlateState.Nominal
+        } else if vm.IsSignedIn {
+            PlateState.Info
+        } else {
+            PlateState.Standby
+        }
+        let yotoWord = if vm.IsUploading {
+            "${int32(Math.Round(vm.Progress * 100.0))}% TX"
+        } else if vm.HasResult {
+            "Published"
+        } else if vm.IsSignedIn {
+            "Linked"
+        } else {
+            "Signed out"
+        }
+        return Ui.PipelineTriad(p, []TriadStage{
+            TriadStage("01", "Source", if hasSrc { if vm.IsMusic { "Music" } else { "M4B" } } else { "Standby" }, srcState),
+            TriadStage("02", if vm.IsMusic { "Tracks" } else { "Chapters" }, if vm.HasProblems { "Check" } else if hasSrc { vm.SelectedSummary } else { "Idle" }, chapState),
+            TriadStage("03", "Yoto", yotoWord, yotoState),
+        })
+    }
+
     private func ReviewPage() Blob {
         return Column{
             Flex: 1.0,
             MinHeight: 0.0,
-            Padding: Edges(16.0, 20.0),
-            Gap: 14.0,
+            Padding: Edges(14.0, 20.0),
+            Gap: 12.0,
             SourceStrip(),
+            BroadcastTriad(),
             Row{
                 Flex: 1.0,
                 MinHeight: 0.0,
@@ -64,12 +96,22 @@ partial class Shell {
     private func FieldLabel(text string) Blob -> Ui.Caps(text, p.Muted, 12.0)
 
     private func CardPanel() Blob {
+        let flags = [vm.Tracks.Count]bool
+        var includedCount = 0
+        for i in 0 ... vm.Tracks.Count {
+            let on = vm.Tracks[i].IsIncluded
+            flags[i] = on
+            if on {
+                includedCount += 1
+            }
+        }
+        let headroom = Math.Clamp(float64(includedCount) / 100.0, 0.0, 1.0)
         return Ui.Panel(p, "Card", "Cover", Column{
-            Padding: 16.0,
-            Gap: 12.0,
+            Padding: 14.0,
+            Gap: 11.0,
             CoverView(),
             Column{
-                Gap: 6.0,
+                Gap: 5.0,
                 FieldLabel("Card title"),
                 TextField{
                     Value: vm.CardTitle,
@@ -79,10 +121,21 @@ partial class Shell {
                 },
             },
             Ui.Body(vm.BookSummary, p.Muted, 13.0),
+            Column{
+                Gap: 4.0,
+                Row{
+                    AlignItems: AlignItems.Center,
+                    Ui.Caps("Allocation", p.Muted, 11.0),
+                    Ui.Spacer(),
+                    Ui.Mono("${includedCount} / 100 max", if includedCount > 100 { p.AlertText } else { p.Muted }, 11.0),
+                },
+                Ui.ChapterAllocationBar(p, flags, 20.0),
+                Row(){Ui.LevelBar(p, headroom, 16, 6.0, if includedCount > 100 { p.AlertText } else { p.Accent })},
+            },
             Row(){
                 Ui.Btn(p, "Choose cover…", Ui.Async(() -> ChooseCoverAsync()), BtnKind.Secondary, !vm.CanOpenBook, Icons.Picture),
             },
-        })
+        }, nil, false, nil, "01", "表紙", true)
     }
 
     private func CoverView() Blob {
@@ -133,18 +186,19 @@ partial class Shell {
                 BorderWidth: Edges{Bottom: 1.0},
                 BorderColor: Edges[Color]{Bottom: p.Line},
                 Accessibility: Accessibility{Role: AccessibilityRole.Alert, Name: "Can't upload yet: " + vm.ProblemsText},
-                Container{Height: 3.0, Width: Length.Percent(100.0), BackgroundColor: p.AlertText},
+                Ui.Hazard(p, 6.0),
                 Row{
                     Padding: Edges(8.0, 12.0),
                     Gap: 12.0,
                     AlignItems: AlignItems.Center,
+                    Ui.EmergencyHex(p, false, 24.0),
                     Ui.Plate(p, PlateState.Alert, "Can't upload"),
                     Column{Flex: 1.0, MinWidth: 0.0, Ui.Body(vm.ProblemsText, p.Ink, 13.5)},
                 },
             })
         }
         body.Add(TrackHeader())
-        let list = Column{}
+        let list = Column{Padding: Edges{Bottom: 8.0}}
         var index = 0
         let count = vm.Tracks.Count
         for t in vm.Tracks {
@@ -152,7 +206,7 @@ partial class Shell {
             index += 1
         }
         body.Add(Column{Flex: 1.0, MinHeight: 0.0, OverflowY: Overflow.Scroll, list})
-        return Ui.Panel(p, "Tracks", if vm.IsMusic { "Songs" } else { "Chapters" }, body, Ui.Mono(vm.SelectedSummary, p.Muted, 12.0), true)
+        return Ui.Panel(p, "Tracks", if vm.IsMusic { "Songs" } else { "Chapters" }, body, Ui.Mono(vm.SelectedSummary, p.Muted, 12.0), true, nil, "02", "構成")
     }
 
     private func TrackHeader() Blob {
@@ -254,7 +308,7 @@ partial class Shell {
 
     private func SettingsPage() Blob {
         let prefs = window?.Preferences
-        let themeId = if followSystem { "system" } else if choice == ThemeChoice.Daylight { "daylight" } else { "deck" }
+        let themeId = if followSystem { "system" } else { ThemeName(choice) }
 
         let registration = Ui.Panel(p, "Yoto", "App registration", Column{
             Padding: 16.0,
@@ -297,22 +351,39 @@ partial class Shell {
         storage.Add(Column{Gap: 4.0, Ui.Caps("Data folder", p.Muted, 12.0), Ui.Mono(Ui.MiddleEllipsis(vm.DataDirectory, 64), p.Ink, 12.5)})
         let login = Ui.Panel(p, "Login", "Storage", storage)
 
-        let appearance = Ui.Panel(p, "Appearance", "Theme", Column{
+        let appearance = Ui.Panel(p, "Appearance", "Themes", Column{
             Padding: 16.0,
             Gap: 14.0,
+            Ui.ThemeSwatches(p, ThemeName(choice), (id string) -> {
+                SetTheme(Palettes.ParseTheme(id) ?? ThemeChoice.Deck, false)
+            }),
             RadioGroup{
                 Items: []RadioOption{
-                    RadioOption("system", "Follow the system", "Switches with your computer's light or dark appearance. The default."),
-                    RadioOption("deck", "Deck (dark)", "Near-black ground with an amber accent."),
-                    RadioOption("daylight", "Daylight (light)", "Warm paper ground for daylight."),
+                    RadioOption("system", "Follow the system", "Switches between Deck and Daylight with your computer's appearance."),
+                    RadioOption("deck", "Deck — NERV Amber", "Near-black ground with phosphor amber accent."),
+                    RadioOption("unit01", "Unit-01 — Violet & Mint", "Obsidian-violet ground with electric violet and acid-mint telemetry."),
+                    RadioOption("unit02", "Unit-02 — Vermilion & Gold", "Warm obsidian ground with vermilion accent and amber readouts."),
+                    RadioOption("mono", "Mono — Zero-Hue Tactical", "High-contrast monochrome console; state conveyed by shape and text."),
+                    RadioOption("daylight", "Daylight — Warm Paper", "Light ground for bright rooms."),
                 },
                 SelectedId: themeId,
                 OnSelect: (id string) -> {
                     if id == "system" {
                         SetTheme(choice, true)
                     } else {
-                        SetTheme(if id == "daylight" { ThemeChoice.Daylight } else { ThemeChoice.Deck }, false)
+                        SetTheme(Palettes.ParseTheme(id) ?? ThemeChoice.Deck, false)
                     }
+                },
+            },
+            Ui.Divider(p),
+            Checkbox{
+                Value: vm.BilingualTagsPreference,
+                Label: "Bilingual telemetry micro-tags",
+                Description: "Show subtle Japanese control-room sub-tags on panel headers and readouts.",
+                OnChange: (v bool) -> {
+                    vm.BilingualTagsPreference = v
+                    Ui.BilingualTags = v
+                    Rebuild()
                 },
             },
             Ui.Divider(p),
@@ -322,7 +393,7 @@ partial class Shell {
                 Column{Flex: 1.0, MinWidth: 0.0, Ui.Readout(p, "Increased contrast (OS)", PrefWord(prefs?.HighContrast))},
             },
             Ui.Body("Both follow your computer's accessibility settings. Increased contrast switches to pure black and white with heavier borders.", p.Muted, 13.0),
-        })
+        }, nil, false, nil, "03", "外観")
 
         return Column{
             Flex: 1.0,

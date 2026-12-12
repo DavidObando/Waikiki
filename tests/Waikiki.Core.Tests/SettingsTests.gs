@@ -21,10 +21,14 @@ class SettingsTests {
     @Fact
     func Theme_Defaults_To_System_And_Unknown_Values_Fall_Back() {
         Assert.Equal("system", AppSettings().Theme)
+        Assert.True(AppSettings().BilingualTags)
         Assert.Equal("system", AppSettings.FromJson("{}").Theme)
         Assert.Equal("system", AppSettings.FromJson("{\"theme\":\"neon\"}").Theme)
         Assert.Equal("deck", AppSettings.FromJson("{\"theme\":\"deck\"}").Theme)
         Assert.Equal("daylight", AppSettings.FromJson("{\"theme\":\"daylight\"}").Theme)
+        Assert.Equal("unit01", AppSettings.FromJson("{\"theme\":\"unit01\"}").Theme)
+        Assert.Equal("unit02", AppSettings.FromJson("{\"theme\":\"unit02\"}").Theme)
+        Assert.Equal("mono", AppSettings.FromJson("{\"theme\":\"mono\"}").Theme)
     }
 
     @Fact
@@ -33,12 +37,14 @@ class SettingsTests {
         try {
             let store = AppSettingsStore(Path.Combine(dir, "settings.json"))
             let s = AppSettings()
-            s.Theme = "daylight"
+            s.Theme = "unit01"
+            s.BilingualTags = false
             s.Accent = "#3366FF"
             s.ClientId = "abc"
             await store.SaveAsync(s)
             let back = await store.LoadAsync()
-            Assert.Equal("daylight", back.Theme)
+            Assert.Equal("unit01", back.Theme)
+            Assert.False(back.BilingualTags)
             Assert.Equal("#3366FF", back.Accent)
             Assert.Equal("abc", back.ClientId)
         } finally {

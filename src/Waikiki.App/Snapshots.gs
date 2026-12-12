@@ -233,7 +233,14 @@ partial class Shell {
             await CaptureAsync(dir, "deck-review-min-size")
             w.Size = LayoutSize(1040.0, 720.0)
         }
+        // New Evangelion theme presets.
+        for extra in []ThemeChoice{ThemeChoice.Unit01, ThemeChoice.Unit02, ThemeChoice.Mono} {
+            SetTheme(extra, false)
+            vm.ShowProject(Snapshots.Audiobook(), "~/Audiobooks/The Little Lighthouse.m4b")
+            await CaptureAsync(dir, ThemeName(extra) + "-review-audiobook")
+        }
         // The accent is one token: a sample with a different accent.
+        SetTheme(ThemeChoice.Deck, false)
         accent = Palettes.ParseAccent("#3FB8C9")
         ApplyTheme()
         await CaptureAsync(dir, "deck-accent-sample")

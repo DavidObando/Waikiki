@@ -12,8 +12,11 @@ class AppSettings {
     var ClientId string? = nil
     var LastFolder string? = nil
 
-    /// Window theme: "system" (follow the OS, the default), "deck" (dark) or "daylight" (light).
+    /// Window theme: "system" (follow the OS, the default), "deck", "daylight", "unit01", "unit02", or "mono".
     var Theme string = "system"
+
+    /// Show subtle Japanese telemetry micro-tags in chrome headers.
+    var BilingualTags bool = true
 
     /// Optional accent colour override as "#RRGGBB"; nil keeps the theme's own accent.
     var Accent string? = nil
@@ -23,6 +26,7 @@ class AppSettings {
         o["clientId"] = ClientId
         o["lastFolder"] = LastFolder
         o["theme"] = Theme
+        o["bilingualTags"] = BilingualTags
         o["accent"] = Accent
         return o.ToJsonString()
     }
@@ -34,6 +38,11 @@ class AppSettings {
                 s.ClientId = node["clientId"]?.ToString()
                 s.LastFolder = node["lastFolder"]?.ToString()
                 s.Theme = NormalizeTheme(node["theme"]?.ToString())
+                if let bt = node["bilingualTags"]?.ToString() {
+                    if bool.TryParse(bt, out let parsed) {
+                        s.BilingualTags = parsed
+                    }
+                }
                 s.Accent = node["accent"]?.ToString()
             }
             return s
@@ -41,10 +50,10 @@ class AppSettings {
 
         /// Unknown or missing values mean "follow the system".
         func NormalizeTheme(value string?) string {
-            if value == "deck" || value == "daylight" {
-                return value!!
+            return switch value {
+                case "deck", "daylight", "unit01", "unit02", "mono": value
+                default: "system"
             }
-            return "system"
         }
     }
 }
