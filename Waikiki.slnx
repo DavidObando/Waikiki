@@ -3,6 +3,7 @@
     <Project Path="src/Waikiki.Mp4/Waikiki.Mp4.gsproj" Type="C#" />
     <Project Path="src/Waikiki.Yoto/Waikiki.Yoto.gsproj" Type="C#" />
     <Project Path="src/Waikiki.Core/Waikiki.Core.gsproj" Type="C#" />
+    <Project Path="src/Waikiki.Presentation/Waikiki.Presentation.gsproj" Type="C#" />
     <Project Path="src/Waikiki.App/Waikiki.App.gsproj" Type="C#" />
   </Folder>
   <Folder Name="/tests/">
@@ -10,5 +11,6 @@
     <Project Path="tests/Waikiki.Mp4.Tests/Waikiki.Mp4.Tests.gsproj" Type="C#" />
     <Project Path="tests/Waikiki.Yoto.Tests/Waikiki.Yoto.Tests.gsproj" Type="C#" />
     <Project Path="tests/Waikiki.Core.Tests/Waikiki.Core.Tests.gsproj" Type="C#" />
+    <Project Path="tests/Waikiki.Presentation.Tests/Waikiki.Presentation.Tests.gsproj" Type="C#" />
   </Folder>
 </Solution>

@@ -5,13 +5,13 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.11.13-beta" />
-    <PackageVersion Include="Avalonia" Version="11.2.7" />
-    <PackageVersion Include="Avalonia.Desktop" Version="11.2.7" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="11.2.7" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="11.2.7" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <!-- Pin the patched version pulled in transitively by Avalonia (CVE), as Oahu does. -->
-    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
+    <!-- Desktop UI (src/Waikiki.App). -->
+    <PackageVersion Include="Goo" Version="0.33.1" />
+    <PackageVersion Include="Goo.Widgets" Version="0.24.0" />
+    <PackageVersion Include="Goo.Accessibility" Version="0.33.1" />
+    <!-- The version Goo depends on, pinned because transitive pinning is on. -->
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageVersion Include="xunit" Version="2.9.2" />

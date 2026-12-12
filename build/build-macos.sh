@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Builds Waikiki.app and a DMG (plus a zip of the app) for macOS.
-# Usage: ./build-macos.sh [--runtime osx-arm64|osx-x64] [--configuration Release] [--output ./artifacts]
+# Usage: ./build-macos.sh [--runtime osx-arm64] [--configuration Release] [--output ./artifacts]
 #                         [--codesign-identity "Developer ID Application: ..."] [--entitlements file] [--notarize]
 #
 # Without --codesign-identity the bundle is ad-hoc signed, which is enough to run on the machine that
@@ -10,6 +10,8 @@ set -euo pipefail
 # a secure timestamp, and the DMG is signed too. --notarize submits the DMG to Apple and staples the ticket;
 # it reads APPLE_ID, APPLE_ID_PASSWORD (an app-specific password) and APPLE_TEAM_ID from the environment so
 # they never appear on a command line.
+#
+# Apple silicon only: the Goo UI library ships no osx-x64 native assets, so Intel Macs are not supported.
 
 APP_NAME="Waikiki"
 CONFIGURATION="Release"
@@ -36,8 +38,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$RUNTIME" ]]; then
-  if [[ "$(uname -m)" == "arm64" ]]; then RUNTIME="osx-arm64"; else RUNTIME="osx-x64"; fi
+RUNTIME="${RUNTIME:-osx-arm64}"
+if [[ "$RUNTIME" != "osx-arm64" ]]; then
+  echo "Unsupported runtime: $RUNTIME (Waikiki's UI library, Goo, supports only osx-arm64 on macOS)"; exit 1
 fi
 
 cd "$REPO_ROOT"

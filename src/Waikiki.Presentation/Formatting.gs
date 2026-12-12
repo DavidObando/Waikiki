@@ -1,4 +1,4 @@
-package Waikiki.App.ViewModels
+package Waikiki.Presentation
 
 import System
 import System.Globalization

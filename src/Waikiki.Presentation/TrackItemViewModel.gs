@@ -1,11 +1,11 @@
-package Waikiki.App.ViewModels
+package Waikiki.Presentation
 
 import CommunityToolkit.Mvvm.ComponentModel
 import System
 import Waikiki.Core
 
 /// One row in the track list: editable title and an include checkbox over a PlannedTrack.
-partial class TrackItemViewModel : ObservableObject {
+class TrackItemViewModel : ObservableObject {
     init(number int32, track PlannedTrack, canReorder bool) {
         this.number = number
         Track = track
@@ -22,13 +22,13 @@ partial class TrackItemViewModel : ObservableObject {
         init;
     }
 
-    @ObservableProperty
-    private var number int32
-
     prop Track PlannedTrack {
         get;
         init;
     }
+
+    /// Stable identity for list keys (the source's resumable-upload key).
+    prop Key string -> Track.Key
 
     prop DurationText string {
         get;
@@ -40,11 +40,23 @@ partial class TrackItemViewModel : ObservableObject {
         init;
     }
 
-    @ObservableProperty
-    private var title string
+    private var number int32
+    prop Number int32 {
+        get { return number }
+        set { SetProperty(ref number, value, "Number") }
+    }
 
-    @ObservableProperty
+    private var title string
+    prop Title string {
+        get { return title }
+        set { SetProperty(ref title, value ?? "", "Title") }
+    }
+
     private var isIncluded bool
+    prop IsIncluded bool {
+        get { return isIncluded }
+        set { SetProperty(ref isIncluded, value, "IsIncluded") }
+    }
 
     /// Copies the edited values back to the underlying track before a job runs.
     func Commit() {

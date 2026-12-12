@@ -1,5 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?><Project Sdk="Gsharp.NET.Sdk">
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Gsharp.NET.Sdk">
 
+  <!-- Waikiki desktop app on Goo (Vulkan; MoltenVK on macOS). View models live in Waikiki.Presentation. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,24 +9,23 @@
     <AssemblyName>Waikiki</AssemblyName>
     <Nullable>enable</Nullable>
     <ApplicationIcon>Resources/waikiki.ico</ApplicationIcon>
-    <NoWarn>$(NoWarn);CA1416;IL2026;IL2037;IL2104</NoWarn>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" />
-    <PackageReference Include="Avalonia.Desktop" />
-    <PackageReference Include="Avalonia.Fonts.Inter" />
-    <PackageReference Include="Avalonia.Themes.Fluent" />
-    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Goo" />
+    <PackageReference Include="Goo.Widgets" />
+    <PackageReference Include="Goo.Accessibility" />
     <PackageReference Include="Tmds.DBus.Protocol" />
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Resources/waikiki.png" />
+    <ProjectReference Include="../Waikiki.Presentation/Waikiki.Presentation.gsproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Waikiki.Core/Waikiki.Core.gsproj" />
+    <None Include="Fonts/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Resources/waikiki.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

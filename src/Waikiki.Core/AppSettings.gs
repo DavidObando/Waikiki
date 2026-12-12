@@ -3,6 +3,7 @@ package Waikiki.Core
 import System
 import System.IO
 import System.Text.Json.Nodes
+import System.Threading
 import System.Threading.Tasks
 import Waikiki.Yoto
 
@@ -11,10 +12,18 @@ class AppSettings {
     var ClientId string? = nil
     var LastFolder string? = nil
 
+    /// Window theme: "system" (follow the OS, the default), "deck" (dark) or "daylight" (light).
+    var Theme string = "system"
+
+    /// Optional accent colour override as "#RRGGBB"; nil keeps the theme's own accent.
+    var Accent string? = nil
+
     func ToJson() string {
         let o = JsonObject()
         o["clientId"] = ClientId
         o["lastFolder"] = LastFolder
+        o["theme"] = Theme
+        o["accent"] = Accent
         return o.ToJsonString()
     }
 
@@ -24,13 +33,30 @@ class AppSettings {
             if let node = JsonNode.Parse(json) {
                 s.ClientId = node["clientId"]?.ToString()
                 s.LastFolder = node["lastFolder"]?.ToString()
+                s.Theme = NormalizeTheme(node["theme"]?.ToString())
+                s.Accent = node["accent"]?.ToString()
             }
             return s
+        }
+
+        /// Unknown or missing values mean "follow the system".
+        func NormalizeTheme(value string?) string {
+            if value == "deck" || value == "daylight" {
+                return value!!
+            }
+            return "system"
         }
     }
 }
 
 class AppSettingsStore {
+    shared {
+        /// Serializes every load and save in the process. Settings are saved from several places (the
+        /// theme switch saves in the background), and on Windows overlapping writes or replaces of the
+        /// same file fail or expose a partial file.
+        private let gate SemaphoreSlim = SemaphoreSlim(1, 1)
+    }
+
     private let path string
 
     init(path string) {
@@ -38,24 +64,44 @@ class AppSettingsStore {
     }
 
     async func LoadAsync() AppSettings {
-        if !File.Exists(path) {
-            return AppSettings()
-        }
+        await gate.WaitAsync()
+        // try/finally without catch: not affected by the G# async finally bug (gsharp#6476).
         try {
-            return AppSettings.FromJson(await File.ReadAllTextAsync(path))
-        } catch (e Exception) {
-            // A corrupt settings file should not prevent the app from starting.
-            return AppSettings()
+            return await LoadCoreAsync()
+        } finally {
+            gate.Release()
         }
     }
 
     async func SaveAsync(settings AppSettings) {
-        let dir = Path.GetDirectoryName(path)
-        if !string.IsNullOrEmpty(dir) {
-            Directory.CreateDirectory(dir)
+        await gate.WaitAsync()
+        try {
+            // Serialize inside the gate, so the last writer always writes the latest values.
+            let json = settings.ToJson()
+            let dir = Path.GetDirectoryName(path)
+            if !string.IsNullOrEmpty(dir) {
+                Directory.CreateDirectory(dir)
+            }
+            // A unique temporary name: two processes (or a crashed earlier write) never share one.
+            let temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp"
+            await File.WriteAllTextAsync(temp, json)
+            File.Move(temp, path, true)
+        } finally {
+            gate.Release()
         }
-        let temp = path + ".tmp"
-        await File.WriteAllTextAsync(temp, settings.ToJson())
-        File.Move(temp, path, true)
+    }
+
+    private async func LoadCoreAsync() Task[AppSettings] {
+        if !File.Exists(path) {
+            return AppSettings()
+        }
+        var loaded AppSettings? = nil
+        try {
+            loaded = AppSettings.FromJson(await File.ReadAllTextAsync(path))
+        } catch (e Exception) {
+            // A corrupt settings file should not prevent the app from starting.
+            loaded = nil
+        }
+        return loaded ?? AppSettings()
     }
 }
