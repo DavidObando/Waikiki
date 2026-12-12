@@ -2,6 +2,8 @@
 
 Waikiki's window moves from Avalonia 11.2.7 to [Goo](https://github.com/obselate/goo) 0.33.1 / Goo.Widgets 0.24.0. It takes the "Deck" design system of the sibling app Maui (see Maui's `docs/GOO_SPIKE.md` §4.3). Maui went through the same move first and is the reference implementation.
 
+**Status:** done on branch `goo-migration`. All 50 rows below are implemented; none were dropped. Rows that changed on purpose say so in the Goo column. Avalonia is gone from the repo, and the G# SDK is now 0.5.812, the version Maui uses (0.5.26 could not compile Maui's `SweepBar` generic `Cell[T]`).
+
 **Supported platforms after the move:** macOS 14+ on Apple silicon, Windows x64, and Linux x64 on Wayland. Goo does not run on Intel Macs, on Linux arm64, or under X11/XWayland.
 
 ## Parity checklist (Avalonia inventory)
@@ -96,7 +98,7 @@ This list was taken from `src/Waikiki.App` on `main` before anything was removed
 | # | Behaviour | Goo |
 |---|---|---|
 | 49 | — | `WAIKIKI_UI_SNAPSHOT_DIR=<dir>` renders every screen in Deck, Daylight and both high-contrast variants to PNG with `Window.CaptureAsync`, using fixture data in a temporary data folder. It never touches the network, the OS secret store or real settings, then quits |
-| 50 | — | `WAIKIKI_THEME=deck\|daylight` and `WAIKIKI_CONTRAST=1` force a theme for reviews |
+| 50 | — | `WAIKIKI_THEME=deck\|daylight`, `WAIKIKI_CONTRAST=1` and `WAIKIKI_ACCENT=#RRGGBB` force a look for reviews |
 
 ## Architecture
 
@@ -110,3 +112,6 @@ See the status column above; anything not listed there is unchanged. Goo-specifi
 
 - **Linux:** Wayland only. File dialogs need the XDG desktop portal (`xdg-desktop-portal` plus a backend such as `-gtk` or `-gnome`). There is no native menu, which is why About is in the window.
 - **Accessibility:** buttons, plates and the dock have accessible names and roles, but there has been no VoiceOver/NVDA/Orca pass yet.
+- **Accent:** one token. The saved `accent` setting or `WAIKIKI_ACCENT` override it, and selection fills, strong frames and on-accent text are re-derived from it. There is no picker in Settings yet.
+- **Not yet verified on real hardware:** the Goo app was run and rendered on macOS (arm64) only. The Windows x64 and Linux x64 builds publish and package, but nobody has launched their windows yet.
+- **Verification on this branch:** `dotnet build Waikiki.slnx` gives 0 warnings and 0 errors (Debug and Release). Tests: Mp4 16, Yoto 29, Core 41 and Presentation 17, all passing. The CI steps run locally: Release build, `dotnet test --no-build`, `--smoke-test`, and `build/build-macos.sh` with the packaged app's smoke test and snapshot run. Snapshot mode renders 51 screens.
