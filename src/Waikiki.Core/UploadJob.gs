@@ -84,7 +84,7 @@ class UploadJob {
             }
             doneBytes = doneBytes + float64(track.AudioBytes)
             let cardTracks = List[CardTrack]()
-            cardTracks.Add(CardTrack(track.Title, upload!!, nil))
+            cardTracks.Add(CardTrack(track.Title, upload, nil))
             chapters.Add(CardChapter(track.Title, project.IconMediaId, cardTracks))
         }
 

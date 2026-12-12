@@ -65,7 +65,7 @@ class MainViewModel : ObservableObject {
         /// WAIKIKI_DATA_DIR when set, else the per-user application data folder.
         func DefaultDataDirectory() string {
             let overrideDir = Environment.GetEnvironmentVariable("WAIKIKI_DATA_DIR")
-            return if string.IsNullOrEmpty(overrideDir) { AppPaths.AppData() } else { overrideDir!! }
+            return if string.IsNullOrEmpty(overrideDir) { AppPaths.AppData() } else { overrideDir }
         }
     }
 
@@ -358,6 +358,12 @@ class MainViewModel : ObservableObject {
             IsSignedIn = false
             ErrorText = "Could not read the saved Yoto session: ${e.Message}"
         }
+    }
+
+    /// Re-reads whether a Yoto login is saved (after something outside the app changed the store).
+    async func RefreshSessionAsync() {
+        await ConfigureSessionAsync()
+        RefreshDerived()
     }
 
     private async func SaveSettingsQuietlyAsync() {
