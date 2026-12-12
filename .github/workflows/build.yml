@@ -49,12 +49,13 @@ jobs:
       HAS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
     strategy:
       fail-fast: false
-      # The platforms the Goo UI supports: Apple silicon (macOS 14+), Windows x64, Linux x64 on Wayland.
+      # The platforms the Goo UI supports: Apple silicon (macOS 14+), Windows (x64 & arm64), Linux x64 on Wayland.
       matrix:
         include:
-          - { label: macOS-arm64, runner: macos-latest,   rid: osx-arm64,   kind: macos }
-          - { label: Windows-x64, runner: windows-latest, rid: win-x64,     kind: windows }
-          - { label: Linux-x64,   runner: ubuntu-latest,  rid: linux-x64,   kind: linux }
+          - { label: macOS-arm64,   runner: macos-latest,   rid: osx-arm64,   kind: macos }
+          - { label: Windows-x64,   runner: windows-latest, rid: win-x64,     kind: windows }
+          - { label: Windows-arm64, runner: windows-latest, rid: win-arm64,   kind: windows }
+          - { label: Linux-x64,     runner: ubuntu-latest,  rid: linux-x64,   kind: linux }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -130,7 +131,7 @@ jobs:
       - name: Package (Windows)
         if: matrix.kind == 'windows'
         shell: pwsh
-        run: ./build/build-windows.ps1 -Runtime ${{ matrix.rid }} -OutputDir ./artifacts
+        run: ./build/build-windows.ps1 -Runtime ${{ matrix.rid }} -OutputDir ./artifacts -CreateInstaller
 
       - name: Package (Linux)
         if: matrix.kind == 'linux'
@@ -162,6 +163,7 @@ jobs:
           name: Waikiki-${{ matrix.label }}
           path: |
             artifacts/*.dmg
+            artifacts/*-Setup.exe
             artifacts/*.zip
             artifacts/*.tar.gz
           if-no-files-found: error
