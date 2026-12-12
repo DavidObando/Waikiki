@@ -1,5 +1,7 @@
 # Waikiki
 
+<img src="src/Waikiki.App/Resources/waikiki.png?raw=true" width="200" alt="Waikiki">
+
 ![](docs/screenshot.png?raw=true)
 
 ### [⬇ Download the latest version](https://github.com/DavidObando/Waikiki/releases/latest)
